@@ -20,7 +20,7 @@ android {
     packagingOptions { resources { excludes += ['META-INF/DEPENDENCIES','META-INF/LICENSE','META-INF/LICENSE.txt','META-INF/NOTICE','META-INF/NOTICE.txt'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-repositories { maven { url 'https://artifactory.appodeal.com/appodeal' } }
+repositories { google(); mavenCentral(); maven { url 'https://artifactory.appodeal.com/appodeal' } }
 dependencies {
     implementation 'com.appodeal.ads:sdk:3.10.0.0'
 }
