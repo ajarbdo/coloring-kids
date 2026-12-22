@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Coloring Kids — لوّن والعب</title>
+<style>
+  :root{
+    --ink:#263238;
+    --bg:#e8f5ff;
+    --dot:#c9e7fb;
+    --panel:#ffffff;
+    --panel-soft:#fff8ec;
+    --accent:#ef476f;
+    --accent2:#118ab2;
+    --accent3:#06d6a0;
+    --sun:#ffd166;
+    --shadow:0 5px 0 var(--ink);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#e8f1f8;
+      --bg:#12202e;
+      --dot:#1b3042;
+      --panel:#1c2f42;
+      --panel-soft:#243a50;
+      --shadow:0 5px 0 rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Baloo Bhaijaan 2","Segoe UI",system-ui,sans-serif;
+    background:var(--bg);
+    background-image:radial-gradient(var(--dot) 3px, transparent 3.5px);
+    background-size:34px 34px;
+    color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    min-height:100dvh;
+  }
+  button{font-family:inherit;cursor:pointer;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 28px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 2px 14px}
+  .logo{
+    width:62px;height:62px;flex:0 0 auto;border:3px solid var(--ink);border-radius:20px;
+    background:var(--sun);box-shadow:var(--shadow);display:grid;place-items:center;
+  }
+  .logo svg{width:42px;height:42px}
+  h1{margin:0;font-size:clamp(30px,6vw,44px);font-weight:800;line-height:1.05}
+  h1 .c1{color:var(--accent)} h1 .c2{color:var(--accent2)} h1 .c3{color:#f4840c}
+  .sub{margin:2px 0 0;font-size:clamp(15px,3.4vw,19px);font-weight:700;opacity:.75}
+  .head-spacer{flex:1}
+  .sound-btn{
+    display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;
+    border:3px solid var(--ink);border-radius:999px;background:var(--panel);
+    box-shadow:var(--shadow);font-size:17px;font-weight:800;
+  }
+  .sound-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+  .sound-btn svg{width:24px;height:24px}
+  .sound-btn[aria-pressed="false"] .waves{display:none}
+  .sound-btn[aria-pressed="false"]{opacity:.65}
+
+  /* ---------- page picker ---------- */
+  .pages{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .page-btn{
+    flex:1 1 76px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    min-height:84px;padding:10px 6px 8px;border:3px solid var(--ink);border-radius:20px;
+    background:var(--panel);box-shadow:var(--shadow);font-size:19px;font-weight:800;
+    transition:transform .08s ease;
+  }
+  .page-btn svg{width:52px;height:44px;pointer-events:none}
+  .page-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+  .page-btn[aria-pressed="true"]{background:var(--sun);transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}
+  @media (prefers-color-scheme: dark){ .page-btn[aria-pressed="true"]{background:#8a6a1d} }
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  @media (min-width:920px){
+    .layout{grid-template-columns:330px 1fr}
+    .canvas-card{position:sticky;top:14px}
+  }
+  @media (max-width:919px){
+    .canvas-card{order:-1}
+    .page-btn{min-height:76px}
+  }
+
+  .card{
+    background:var(--panel);border:3px solid var(--ink);border-radius:26px;
+    box-shadow:var(--shadow);padding:14px;
+  }
+  .card h2{margin:0 0 10px;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .card h2 .badge{
+    width:30px;height:30px;border-radius:10px;border:3px solid var(--ink);
+    display:grid;place-items:center;flex:0 0 auto;
+  }
+  .card h2 .badge svg{width:18px;height:18px}
+
+  /* ---------- canvas ---------- */
+  .canvas-card{padding:12px}
+  .progress-row{display:flex;align-items:center;gap:10px;margin:2px 4px 10px}
+  .progress-track{
+    flex:1;height:22px;border:3px solid var(--ink);border-radius:999px;
+    background:var(--panel-soft);overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;width:0%;border-radius:999px;background:var(--accent3);
+    background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px);
+    transition:width .35s ease;
+  }
+  .progress-label{font-weight:800;font-size:17px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+  .progress-label svg{width:22px;height:22px}
+  .stage{
+    border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;
+    line-height:0;position:relative;
+  }
+  .stage svg.page{width:100%;height:auto;display:block}
+  .stage svg.page[hidden]{display:none}
+  .stage[data-tool="fill"] svg.page{touch-action:pan-y}
+  .stage[data-tool="brush"] svg.page,
+  .stage[data-tool="eraser"] svg.page{touch-action:none}
+  .region{cursor:pointer;transition:fill .15s ease}
+  .detail{pointer-events:none}
+  .strokes{pointer-events:none}
+  .cheer{
+    min-height:34px;text-align:center;font-size:21px;font-weight:800;margin-top:8px;
+    color:var(--accent);
+  }
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;flex-direction:column;gap:14px}
+  .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tool-btn{
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-height:78px;
+    padding:10px 4px 8px;border:3px solid var(--ink);border-radius:18px;
+    background:var(--panel-soft);box-shadow:0 4px 0 var(--ink);
+    font-size:17px;font-weight:800;transition:transform .08s ease;
+  }
+  .tool-btn svg{width:34px;height:34px;pointer-events:none}
+  .tool-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .tool-btn[aria-pressed="true"]{background:var(--accent2);color:#fff;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+  .tool-btn[aria-pressed="true"] svg *{stroke:#fff}
+  .tool-btn[aria-pressed="true"] svg .fillme{fill:#fff}
+
+  .sizes{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .sizes span{font-weight:800;font-size:16px}
+  .size-btn{
+    width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);
+    background:var(--panel-soft);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);
+  }
+  .size-btn i{display:block;border-radius:50%;background:var(--ink)}
+  .size-btn[aria-pressed="true"]{background:var(--sun)}
+  @media (prefers-color-scheme: dark){ .size-btn[aria-pressed="true"]{background:#8a6a1d} }
+
+  .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:10px}
+  .swatch{
+    width:100%;aspect-ratio:1;min-height:48px;border-radius:50%;
+    border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:0;position:relative;
+    transition:transform .1s ease;
+  }
+  .swatch:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .swatch[aria-pressed="true"]{transform:scale(1.14);outline:3px solid var(--ink);outline-offset:2px;z-index:1}
+  .swatch.custom{
+    background:conic-gradient(#ef476f,#ff9f1c,#ffd166,#06d6a0,#118ab2,#7209b7,#ef476f);
+    overflow:hidden;
+  }
+  .swatch.custom input{
+    position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;
+  }
+  .current-color{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800;font-size:16px}
+  .current-dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:#ef476f;flex:0 0 auto}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .action-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;
+    padding:10px;border:3px solid var(--ink);border-radius:18px;background:var(--panel-soft);
+    box-shadow:0 4px 0 var(--ink);font-size:18px;font-weight:800;transition:transform .08s ease;
+  }
+  .action-btn svg{width:24px;height:24px;pointer-events:none}
+  .action-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .action-btn:disabled{opacity:.4;cursor:default}
+  .action-btn.done{background:var(--accent);color:#fff}
+  .action-btn.done svg *{stroke:#fff}
+  .action-btn.download{background:var(--accent3);color:#07332a}
+  .action-btn.download svg *{stroke:#07332a}
+
+  /* ---------- confetti ---------- */
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{
+    position:absolute;top:-24px;display:block;border-radius:3px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translate(var(--drift),105dvh) rotate(var(--spin))}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .confetti{display:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M24 5c10 0 19 8 19 18 0 6-4 9-9 9h-4c-2 0-3 1.6-2.4 3.2C28.4 37.4 27 40 24 40 13.5 40 5 32.2 5 23 5 13 13.5 5 24 5Z" fill="#fff" stroke="#263238" stroke-width="3"/>
+        <circle cx="15" cy="17" r="4" fill="#ef476f"/>
+        <circle cx="25" cy="13" r="4" fill="#118ab2"/>
+        <circle cx="34" cy="19" r="4" fill="#06d6a0"/>
+        <circle cx="14" cy="27" r="4" fill="#ff9f1c"/>
+      </svg>
+    </div>
+    <div>
+      <h1><span class="c1">لوّن</span> <span class="c2">والعب</span> <span class="c3">!</span></h1>
+      <p class="sub">اختار رسمة، اختار لون، ولوّن بصباعك</p>
+    </div>
+    <div class="head-spacer"></div>
+    <button class="sound-btn" id="soundBtn" aria-pressed="true" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/>
+        <path class="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+      </svg>
+      الصوت
+    </button>
+  </header>
+
+  <!-- page picker -->
+  <nav class="pages" id="pagePicker" aria-label="اختار رسمة"></nav>
+
+  <div class="layout">
+    <!-- controls (right side in RTL on desktop) -->
+    <div class="controls">
+      <section class="card" aria-label="الأدوات">
+        <h2>
+          <span class="badge" style="background:#8ecae6">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#263238" stroke-width="2.4" stroke-linecap="round"><path d="M14 4l6 6L9 21H3v-6L14 4Z"/><path d="M12 6l6 6"/></svg>
+          </span>
+          الأدوات
+        </h2>
+        <div class="tools" id="tools">
+          <button class="tool-btn" type="button" data-tool="fill" aria-pressed="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 22 26 6l14 14-16 16z" class="fillme" fill="#ffd166"/>
+              <path d="M10 22c-3 6-2 12 3 14 4 1.6 8-1 11-6"/>
+              <path d="M38 34c2.5 3 4 5.4 4 7.4A4.6 4.6 0 0 1 32.8 41c0-2 1.5-4.4 4-7.4" fill="#118ab2"/>
+            </svg>
+            تعمير
+          </button>
+          <button class="tool-btn" type="button" data-tool="brush" aria-pressed="false">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M34 5l9 9-17 17-9-9z" class="fillme" fill="#ef476f"/>
+              <path d="M17 22l9 9c-1 6-5 10-13 12 2-8 2-13 4-21Z" fill="#ffd166"/>
+            </svg>
+            فرشاة
+          </button>
+          <button class="tool-btn" type="button" data-tool="eraser" aria-pressed="false">
+            <svg viewBox="0 0 48 48" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M30 7l11 11-16 16H13l-6-6z" class="fillme" fill="#ff8fab"/>
+              <path d="M7 41h34"/>
+            </svg>
+            ممحاة
+          </button>
+        </div>
+        <div class="sizes" id="sizes">
+          <span>حجم الفرشاة:</span>
+          <button class="size-btn" type="button" data-size="7" aria-pressed="false" aria-label="فرشاة صغيرة"><i style="width:8px;height:8px"></i></button>
+          <button class="size-btn" type="button" data-size="14" aria-pressed="true" aria-label="فرشاة متوسطة"><i style="width:15px;height:15px"></i></button>
+          <button class="size-btn" type="button" data-size="26" aria-pressed="false" aria-label="فرشاة كبيرة"><i style="width:24px;height:24px"></i></button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="الألوان">
+        <h2>
+          <span class="badge" style="background:#ff8fab">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="7" cy="7" r="3.4" fill="#ef476f"/><circle cx="17" cy="7" r="3.4" fill="#118ab2"/><circle cx="7" cy="17" r="3.4" fill="#06d6a0"/><circle cx="17" cy="17" r="3.4" fill="#ff9f1c"/></svg>
+          </span>
+          الألوان
+        </h2>
+        <div class="palette" id="palette"></div>
+        <div class="current-color">
+          <span class="current-dot" id="currentDot"></span>
+          <span id="currentName">اللون: وردي</span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="أزرار">
+        <div class="actions">
+          <button class="action-btn" id="undoBtn" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#263238" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h9a7 7 0 0 1 0 14h-3"/></svg>
+            تراجع
+          </button>
+          <button class="action-btn" id="clearBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#263238" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+            مسح الكل
+          </button>
+          <button class="action-btn done" id="doneBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg>
+            ساليت!
+          </button>
+          <button class="action-btn download" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#07332a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
+            حمّل الصورة
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- canvas -->
+    <section class="card canvas-card" aria-label="الرسمة">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label">
+          <svg viewBox="0 0 24 24"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.5 1.2 6.5L12 17.4l-5.9 3 1.2-6.5L2.5 9.4l6.6-.9z" fill="#ffd166" stroke="#263238" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span id="progressText">0%</span>
+        </div>
+      </div>
+      <div class="stage" id="stage" data-tool="fill"></div>
+      <p class="cheer" id="cheer" aria-live="polite"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= coloring pages (SVG outlines) =================
+   Every shape with class "region" can be tapped to fill it.
+   class "detail" = fixed black details (eyes, whiskers...).   */
+var INK = "#263238";
+function pageSVG(inner){
+  return '<svg class="page" viewBox="0 0 800 600" role="img" aria-label="رسمة للتلوين">'
+    + '<g stroke="' + INK + '" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">'
+    + inner
+    + '</g><g class="strokes"></g></svg>';
+}
+function R(shape){ return shape.replace("<", '<').replace(/^(<\w+)/, '$1 class="region" fill="#ffffff"'); }
+function D(shape){ return shape.replace(/^(<\w+)/, '$1 class="detail" fill="' + INK + '" stroke="none"'); }
+function DL(shape){ return shape.replace(/^(<\w+)/, '$1 class="detail" fill="none" stroke="' + INK + '" stroke-width="5"'); }
+
+var PAGES = [
+{ id:"cat", name:"قطة",
+  icon:'<svg viewBox="0 0 52 44"><path d="M12 16 9 4l11 7M40 16l3-12-11 7" fill="#ffb3c6" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="26" r="16" fill="#ffd166" stroke="#263238" stroke-width="3"/><circle cx="20" cy="24" r="2.4" fill="#263238"/><circle cx="32" cy="24" r="2.4" fill="#263238"/><path d="M23 31q3 3 6 0" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="105" cy="98" r="52"/>') + R('<circle cx="105" cy="98" r="30"/>')
+    + R('<path d="M585 118a40 40 0 0 1 38-40 46 46 0 0 1 88 8 34 34 0 0 1 26 32 30 30 0 0 1-28 30H612a32 32 0 0 1-27-30Z"/>')
+    + R('<path d="M0 478Q400 428 800 478L800 600 0 600Z"/>')
+    + R('<path d="M545 468Q682 452 664 332Q656 282 612 292Q578 300 598 354Q616 416 532 428Z"/>')
+    + R('<polygon points="302,196 286,78 390,142"/>')
+    + R('<polygon points="498,196 514,78 410,142"/>')
+    + R('<polygon points="312,168 304,106 358,140"/>')
+    + R('<polygon points="488,168 496,106 442,140"/>')
+    + R('<ellipse cx="400" cy="452" rx="152" ry="116"/>')
+    + R('<ellipse cx="298" cy="556" rx="58" ry="28"/>')
+    + R('<ellipse cx="502" cy="556" rx="58" ry="28"/>')
+    + R('<ellipse cx="400" cy="482" rx="86" ry="76"/>')
+    + R('<circle cx="400" cy="262" r="132"/>')
+    + R('<path d="M352 146q6 26 0 48-14-4-16-24 0-18 16-24Z"/>')
+    + R('<path d="M400 138q8 28 0 54-16-6-16-28 0-20 16-26Z"/>')
+    + R('<path d="M448 146q16 6 16 24-2 20-16 24-6-22 0-48Z"/>')
+    + R('<circle cx="302" cy="322" r="27"/>')
+    + R('<circle cx="498" cy="322" r="27"/>')
+    + R('<path d="M378 300h44l-22 26Z"/>')
+    + R('<path d="M308 372Q400 416 492 372L492 404Q400 448 308 404Z"/>')
+    + R('<circle cx="400" cy="428" r="23"/>')
+    + D('<ellipse cx="348" cy="258" rx="14" ry="21"/>')
+    + D('<ellipse cx="452" cy="258" rx="14" ry="21"/>')
+    + '<circle class="detail" cx="353" cy="250" r="5" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="457" cy="250" r="5" fill="#fff" stroke="none"/>'
+    + DL('<path d="M400 326v12M400 338q-14 16-32 8M400 338q14 16 32 8"/>')
+    + DL('<path d="M268 300l-58-12M272 326l-60 6M532 300l58-12M528 326l60 6"/>')
+    + R('<circle cx="120" cy="520" r="17"/>') + R('<circle cx="680" cy="530" r="17"/>')
+    + DL('<path d="M120 537v34M680 547v30"/>')
+  )},
+{ id:"fish", name:"سمكة",
+  icon:'<svg viewBox="0 0 52 44"><path d="M16 22 4 10q-2 12 0 24Z" fill="#8ecae6" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><ellipse cx="30" cy="22" rx="17" ry="13" fill="#ff9f1c" stroke="#263238" stroke-width="3"/><circle cx="38" cy="19" r="2.6" fill="#263238"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<path d="M0 512Q260 468 520 500Q680 518 800 496L800 600 0 600Z"/>')
+    + R('<circle cx="676" cy="176" r="23"/>') + R('<circle cx="718" cy="122" r="16"/>')
+    + R('<circle cx="646" cy="108" r="12"/>') + R('<circle cx="120" cy="120" r="15"/>')
+    + R('<circle cx="168" cy="82" r="10"/>')
+    + R('<path d="M84 600Q60 500 92 428Q118 372 92 306Q76 262 104 226Q128 286 118 348Q108 420 140 470Q164 528 150 600Z"/>')
+    + R('<path d="M700 600Q728 512 700 446Q678 392 706 340Q726 396 742 448Q762 520 752 600Z"/>')
+    + R('<path d="M214 300L96 182Q72 300 96 418Z"/>')
+    + R('<path d="M356 208Q414 116 506 182Q438 222 356 208Z"/>')
+    + R('<path d="M196 300Q322 158 524 188Q646 210 664 300Q646 390 524 412Q322 442 196 300Z"/>')
+    + R('<path d="M300 216Q342 300 300 384L348 372Q386 300 348 228Z"/>')
+    + R('<path d="M424 200Q462 300 424 400L466 392Q500 300 466 208Z"/>')
+    + R('<ellipse cx="402" cy="338" rx="62" ry="33" transform="rotate(-18 402 338)"/>')
+    + R('<circle cx="578" cy="268" r="27"/>')
+    + D('<circle cx="578" cy="268" r="12"/>')
+    + '<circle class="detail" cx="582" cy="263" r="4" fill="#fff" stroke="none"/>'
+    + R('<ellipse cx="646" cy="322" rx="23" ry="17"/>')
+    + R('<polygon points="596,470 610,502 644,504 618,524 626,556 596,538 566,556 574,524 548,504 582,502"/>')
+    + R('<circle cx="238" cy="532" r="24"/>') + R('<circle cx="282" cy="548" r="18"/>')
+    + R('<circle cx="200" cy="556" r="16"/>')
+  )},
+{ id:"house", name:"دار",
+  icon:'<svg viewBox="0 0 52 44"><path d="M6 22 26 6l20 16Z" fill="#ef476f" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><rect x="13" y="22" width="26" height="17" fill="#ffd166" stroke="#263238" stroke-width="3"/><rect x="22" y="28" width="8" height="11" fill="#118ab2" stroke="#263238" stroke-width="2.6"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="688" cy="96" r="50"/>') + R('<circle cx="688" cy="96" r="28"/>')
+    + R('<path d="M84 122a38 38 0 0 1 36-38 44 44 0 0 1 84 8 32 32 0 0 1 24 30 28 28 0 0 1-26 28H110a30 30 0 0 1-26-28Z"/>')
+    + R('<path d="M0 478Q400 440 800 478L800 600 0 600Z"/>')
+    + R('<rect x="486" y="196" width="46" height="86"/>')
+    + R('<rect x="258" y="302" width="284" height="208"/>')
+    + R('<polygon points="222,308 400,176 578,308"/>')
+    + R('<circle cx="400" cy="262" r="30"/>')
+    + R('<rect x="288" y="348" width="66" height="66" rx="10"/>')
+    + R('<rect x="446" y="348" width="66" height="66" rx="10"/>')
+    + DL('<path d="M321 348v66M288 381h66M479 348v66M446 381h66"/>')
+    + R('<path d="M366 510V408a34 34 0 0 1 68 0v102Z"/>')
+    + R('<circle cx="400" cy="436" r="15"/>')
+    + D('<circle cx="420" cy="462" r="6"/>')
+    + R('<polygon points="372,510 428,510 462,600 338,600"/>')
+    + R('<rect x="128" y="392" width="34" height="104"/>')
+    + R('<circle cx="145" cy="322" r="66"/>')
+    + R('<circle cx="96" cy="368" r="44"/>')
+    + R('<circle cx="196" cy="368" r="44"/>')
+    + R('<circle cx="126" cy="308" r="13"/>') + R('<circle cx="168" cy="342" r="13"/>')
+    + R('<circle cx="140" cy="368" r="13"/>')
+    + R('<ellipse cx="624" cy="486" rx="66" ry="34"/>')
+    + R('<ellipse cx="196" cy="500" rx="54" ry="28"/>')
+    + R('<circle cx="612" cy="470" r="13"/>') + R('<circle cx="650" cy="482" r="13"/>')
+    + R('<circle cx="700" cy="540" r="16"/>') + R('<circle cx="92" cy="548" r="16"/>')
+    + DL('<path d="M700 556v28M92 564v24"/>')
+  )},
+{ id:"butterfly", name:"فراشة",
+  icon:'<svg viewBox="0 0 52 44"><ellipse cx="15" cy="15" rx="12" ry="9" fill="#c77dff" stroke="#263238" stroke-width="3" transform="rotate(-24 15 15)"/><ellipse cx="37" cy="15" rx="12" ry="9" fill="#c77dff" stroke="#263238" stroke-width="3" transform="rotate(24 37 15)"/><ellipse cx="16" cy="32" rx="10" ry="8" fill="#ff8fab" stroke="#263238" stroke-width="3"/><ellipse cx="36" cy="32" rx="10" ry="8" fill="#ff8fab" stroke="#263238" stroke-width="3"/><ellipse cx="26" cy="24" rx="4.5" ry="14" fill="#ffd166" stroke="#263238" stroke-width="3"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="104" cy="94" r="48"/>') + R('<circle cx="104" cy="94" r="27"/>')
+    + R('<path d="M596 108a36 36 0 0 1 34-36 42 42 0 0 1 80 8 30 30 0 0 1 22 28 27 27 0 0 1-25 27h-86a28 28 0 0 1-25-27Z"/>')
+    + R('<path d="M0 500Q400 458 800 500L800 600 0 600Z"/>')
+    + R('<path d="M392 284Q252 138 148 188Q76 224 128 330Q178 426 392 354Z"/>')
+    + R('<path d="M408 284Q548 138 652 188Q724 224 672 330Q622 426 408 354Z"/>')
+    + R('<path d="M392 366Q262 350 202 432Q160 512 262 522Q362 528 392 442Z"/>')
+    + R('<path d="M408 366Q538 350 598 432Q640 512 538 522Q438 528 408 442Z"/>')
+    + R('<circle cx="222" cy="262" r="42"/>') + R('<circle cx="578" cy="262" r="42"/>')
+    + R('<circle cx="300" cy="330" r="24"/>') + R('<circle cx="500" cy="330" r="24"/>')
+    + R('<circle cx="282" cy="448" r="30"/>') + R('<circle cx="518" cy="448" r="30"/>')
+    + DL('<path d="M382 182Q340 116 288 104M418 182Q460 116 512 104"/>')
+    + R('<circle cx="282" cy="102" r="17"/>') + R('<circle cx="518" cy="102" r="17"/>')
+    + R('<ellipse cx="400" cy="366" rx="36" ry="122"/>')
+    + R('<path d="M366 322Q400 342 434 322L434 352Q400 372 366 352Z"/>')
+    + R('<path d="M366 398Q400 418 434 398L432 428Q400 446 368 428Z"/>')
+    + R('<circle cx="400" cy="216" r="44"/>')
+    + D('<circle cx="384" cy="210" r="6"/>') + D('<circle cx="416" cy="210" r="6"/>')
+    + DL('<path d="M386 230q14 12 28 0"/>')
+    + R('<circle cx="108" cy="508" r="16"/>') + R('<circle cx="696" cy="514" r="16"/>')
+    + DL('<path d="M108 524v40M696 530v36"/>')
+  )},
+{ id:"car", name:"سيارة",
+  icon:'<svg viewBox="0 0 52 44"><path d="M14 24q3-11 12-11h6q8 0 11 11Z" fill="#8ecae6" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><rect x="5" y="23" width="42" height="11" rx="5" fill="#ef476f" stroke="#263238" stroke-width="3"/><circle cx="15" cy="35" r="5.5" fill="#fff" stroke="#263238" stroke-width="3"/><circle cx="37" cy="35" r="5.5" fill="#fff" stroke="#263238" stroke-width="3"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="106" cy="96" r="50"/>') + R('<circle cx="106" cy="96" r="28"/>')
+    + R('<path d="M540 112a36 36 0 0 1 34-36 42 42 0 0 1 80 8 30 30 0 0 1 22 28 27 27 0 0 1-25 27h-86a28 28 0 0 1-25-27Z"/>')
+    + R('<path d="M0 452h800v44H0Z"/>')
+    + R('<rect x="0" y="496" width="800" height="104"/>')
+    + R('<rect x="60" y="540" width="90" height="20" rx="10"/>')
+    + R('<rect x="250" y="540" width="90" height="20" rx="10"/>')
+    + R('<rect x="440" y="540" width="90" height="20" rx="10"/>')
+    + R('<rect x="630" y="540" width="90" height="20" rx="10"/>')
+    + R('<rect x="672" y="356" width="30" height="96"/>')
+    + R('<circle cx="687" cy="300" r="58"/>')
+    + R('<circle cx="646" cy="338" r="38"/>') + R('<circle cx="728" cy="338" r="38"/>')
+    + R('<circle cx="86" cy="392" r="24"/>') + R('<circle cx="52" cy="416" r="17"/>')
+    + R('<path d="M238 320Q266 232 358 226h118q68 4 100 94Z"/>')
+    + R('<path d="M272 308Q292 250 356 246h34v62Z"/>')
+    + R('<path d="M410 246h62q46 4 70 62H410Z"/>')
+    + R('<path d="M128 424l10-72q4-30 58-34h384q72 2 96 44l10 62q2 24-26 24H156q-30 0-28-24Z"/>')
+    + R('<path d="M136 384h544l4 34H132Z"/>')
+    + R('<ellipse cx="652" cy="356" rx="26" ry="17"/>')
+    + R('<rect x="640" y="424" width="58" height="26" rx="12"/>')
+    + R('<rect x="104" y="424" width="52" height="26" rx="12"/>')
+    + DL('<path d="M404 330v96M404 330h96q10 44 4 96M428 356h34"/>')
+    + R('<circle cx="248" cy="452" r="54"/>') + R('<circle cx="248" cy="452" r="25"/>')
+    + R('<circle cx="556" cy="452" r="54"/>') + R('<circle cx="556" cy="452" r="25"/>')
+    + D('<circle cx="248" cy="452" r="8"/>') + D('<circle cx="556" cy="452" r="8"/>')
+  )},
+{ id:"flower", name:"وردة",
+  icon:'<svg viewBox="0 0 52 44"><circle cx="26" cy="9" r="7" fill="#ff8fab" stroke="#263238" stroke-width="3"/><circle cx="13" cy="18" r="7" fill="#ff8fab" stroke="#263238" stroke-width="3"/><circle cx="39" cy="18" r="7" fill="#ff8fab" stroke="#263238" stroke-width="3"/><circle cx="17" cy="31" r="7" fill="#ff8fab" stroke="#263238" stroke-width="3"/><circle cx="35" cy="31" r="7" fill="#ff8fab" stroke="#263238" stroke-width="3"/><circle cx="26" cy="21" r="7.5" fill="#ffd166" stroke="#263238" stroke-width="3"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="694" cy="98" r="50"/>') + R('<circle cx="694" cy="98" r="28"/>')
+    + R('<path d="M76 116a36 36 0 0 1 34-36 42 42 0 0 1 80 8 30 30 0 0 1 22 28 27 27 0 0 1-25 27H102a28 28 0 0 1-26-27Z"/>')
+    + R('<path d="M0 492Q400 452 800 492L800 600 0 600Z"/>')
+    + R('<path d="M386 600q-6-150 0-268h28q6 118 0 268Z"/>')
+    + R('<ellipse cx="318" cy="452" rx="66" ry="30" transform="rotate(-28 318 452)"/>')
+    + R('<ellipse cx="486" cy="420" rx="66" ry="30" transform="rotate(28 486 420)"/>')
+    + [0,45,90,135,180,225,270,315].map(function(a){
+        return R('<ellipse cx="400" cy="122" rx="44" ry="72" transform="rotate(' + a + ' 400 232)"/>');
+      }).join("")
+    + R('<circle cx="400" cy="232" r="62"/>')
+    + D('<circle cx="378" cy="222" r="7"/>') + D('<circle cx="422" cy="222" r="7"/>')
+    + DL('<path d="M378 248q22 18 44 0"/>')
+    + R('<circle cx="148" cy="404" r="25"/>') + R('<circle cx="108" cy="434" r="25"/>')
+    + R('<circle cx="188" cy="434" r="25"/>') + R('<circle cx="122" cy="472" r="25"/>')
+    + R('<circle cx="174" cy="472" r="25"/>') + R('<circle cx="148" cy="440" r="24"/>')
+    + DL('<path d="M148 464v76"/>')
+    + R('<circle cx="656" cy="424" r="22"/>') + R('<circle cx="620" cy="450" r="22"/>')
+    + R('<circle cx="692" cy="450" r="22"/>') + R('<circle cx="632" cy="484" r="22"/>')
+    + R('<circle cx="680" cy="484" r="22"/>') + R('<circle cx="656" cy="456" r="21"/>')
+    + DL('<path d="M656 477v63"/>')
+    + R('<ellipse cx="596" cy="196" rx="34" ry="20" transform="rotate(-24 596 196)"/>')
+    + R('<ellipse cx="640" cy="196" rx="34" ry="20" transform="rotate(24 640 196)"/>')
+    + R('<ellipse cx="618" cy="238" rx="42" ry="34"/>')
+    + R('<path d="M596 210q-12 28 0 56l20 4q-12-32 0-64Z"/>')
+    + R('<path d="M636 208q14 30 2 60l-18 2q12-32 0-64Z"/>')
+    + D('<circle cx="648" cy="230" r="5"/>')
+  )},
+{ id:"boy", name:"ولد",
+  icon:'<svg viewBox="0 0 52 44"><circle cx="26" cy="24" r="16" fill="#ffcf9f" stroke="#263238" stroke-width="3"/><path d="M11 20Q12 6 26 6q14 0 15 14-7-8-15-7-8-1-15 7Z" fill="#9c6644" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="25" r="2.2" fill="#263238"/><circle cx="32" cy="25" r="2.2" fill="#263238"/><path d="M21 32q5 4 10 0" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="105" cy="96" r="50"/>') + R('<circle cx="105" cy="96" r="28"/>')
+    + R('<path d="M588 116a38 38 0 0 1 36-38 44 44 0 0 1 84 8 32 32 0 0 1 24 30 28 28 0 0 1-26 28h-92a30 30 0 0 1-26-28Z"/>')
+    + R('<path d="M0 500Q400 460 800 500L800 600 0 600Z"/>')
+    + R('<polygon points="150,398 160,424 188,426 166,442 174,470 150,454 126,470 134,442 112,426 140,424"/>')
+    + R('<circle cx="618" cy="498" r="54"/>')
+    + R('<path d="M564 498Q618 456 672 498Q618 540 564 498Z"/>')
+    + R('<path d="M324 356Q252 388 240 450Q238 478 264 480Q302 480 332 418Z"/>')
+    + R('<path d="M476 356Q548 388 560 450Q562 478 536 480Q498 480 468 418Z"/>')
+    + R('<circle cx="260" cy="478" r="27"/>') + R('<circle cx="540" cy="478" r="27"/>')
+    + R('<rect x="348" y="466" width="38" height="76" rx="16"/>')
+    + R('<rect x="414" y="466" width="38" height="76" rx="16"/>')
+    + R('<ellipse cx="358" cy="554" rx="48" ry="23"/>')
+    + R('<ellipse cx="442" cy="554" rx="48" ry="23"/>')
+    + R('<path d="M330 428h140l12 70h-66l-16-40-16 40h-66Z"/>')
+    + R('<path d="M330 330Q400 306 470 330L488 450Q400 470 312 450Z"/>')
+    + R('<polygon points="330,330 280,368 318,404 342,372"/>')
+    + R('<polygon points="470,330 520,368 482,404 458,372"/>')
+    + R('<polygon points="400,352 412,378 440,380 418,398 426,426 400,410 374,426 382,398 360,380 388,378"/>')
+    + R('<rect x="380" y="288" width="40" height="38" rx="10"/>')
+    + R('<circle cx="304" cy="216" r="25"/>') + R('<circle cx="496" cy="216" r="25"/>')
+    + R('<circle cx="400" cy="208" r="97"/>')
+    + R('<path d="M305 198Q298 102 400 100Q502 102 495 198Q470 146 430 160Q442 128 400 142Q358 128 370 160Q330 146 305 198Z"/>')
+    + R('<circle cx="334" cy="246" r="18"/>') + R('<circle cx="466" cy="246" r="18"/>')
+    + D('<ellipse cx="360" cy="216" rx="11" ry="16"/>')
+    + D('<ellipse cx="440" cy="216" rx="11" ry="16"/>')
+    + '<circle class="detail" cx="364" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="444" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + DL('<path d="M400 230q8 8 0 14M376 256q24 18 48 0"/>')
+  )},
+{ id:"girl", name:"بنت",
+  icon:'<svg viewBox="0 0 52 44"><circle cx="10" cy="28" r="8" fill="#9c6644" stroke="#263238" stroke-width="3"/><circle cx="42" cy="28" r="8" fill="#9c6644" stroke="#263238" stroke-width="3"/><circle cx="26" cy="24" r="16" fill="#ffcf9f" stroke="#263238" stroke-width="3"/><path d="M11 20Q12 6 26 6q14 0 15 14-7-8-15-7-8-1-15 7Z" fill="#9c6644" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><polygon points="38,8 30,2 30,14" fill="#ff8fab" stroke="#263238" stroke-width="2.4" stroke-linejoin="round"/><polygon points="38,8 46,2 46,14" fill="#ff8fab" stroke="#263238" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="25" r="2.2" fill="#263238"/><circle cx="32" cy="25" r="2.2" fill="#263238"/><path d="M21 32q5 4 10 0" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="692" cy="96" r="50"/>') + R('<circle cx="692" cy="96" r="28"/>')
+    + R('<path d="M80 116a38 38 0 0 1 36-38 44 44 0 0 1 84 8 32 32 0 0 1 24 30 28 28 0 0 1-26 28H106a30 30 0 0 1-26-28Z"/>')
+    + R('<path d="M0 500Q400 460 800 500L800 600 0 600Z"/>')
+    + R('<path d="M150 472C104 434 94 400 118 382q22-14 32 10 10-24 32-10 24 18-32 90Z"/>')
+    + R('<circle cx="664" cy="522" r="17"/>') + R('<circle cx="118" cy="540" r="15"/>')
+    + DL('<path d="M664 539v34M118 555v30"/>')
+    + R('<path d="M400 88Q514 88 522 232Q528 364 478 404H322Q272 364 278 232Q286 88 400 88Z"/>')
+    + R('<circle cx="278" cy="304" r="50"/>') + R('<circle cx="522" cy="304" r="50"/>')
+    + R('<path d="M338 348Q270 382 254 442Q250 470 276 472Q312 472 344 414Z"/>')
+    + R('<path d="M462 348Q530 382 546 442Q550 470 524 472Q488 472 456 414Z"/>')
+    + R('<circle cx="272" cy="470" r="26"/>') + R('<circle cx="528" cy="470" r="26"/>')
+    + R('<rect x="356" y="494" width="34" height="52" rx="14"/>')
+    + R('<rect x="410" y="494" width="34" height="52" rx="14"/>')
+    + R('<ellipse cx="362" cy="556" rx="44" ry="21"/>')
+    + R('<ellipse cx="438" cy="556" rx="44" ry="21"/>')
+    + R('<path d="M352 320Q400 304 448 320L530 512Q400 546 270 512Z"/>')
+    + R('<path d="M284 466Q400 498 516 466L530 512Q400 546 270 512Z"/>')
+    + R('<circle cx="356" cy="416" r="15"/>') + R('<circle cx="444" cy="416" r="15"/>')
+    + R('<circle cx="400" cy="456" r="15"/>')
+    + R('<rect x="382" y="288" width="36" height="36" rx="10"/>')
+    + R('<path d="M360 318Q400 350 440 318L448 344Q400 378 352 344Z"/>')
+    + R('<circle cx="400" cy="208" r="89"/>')
+    + R('<path d="M313 202Q316 110 400 108Q484 110 487 202Q452 150 400 158Q348 150 313 202Z"/>')
+    + R('<polygon points="306,168 260,140 262,196"/>')
+    + R('<polygon points="306,168 344,138 348,194"/>')
+    + R('<circle cx="306" cy="168" r="14"/>')
+    + R('<polygon points="494,168 540,140 538,196"/>')
+    + R('<polygon points="494,168 456,138 452,194"/>')
+    + R('<circle cx="494" cy="168" r="14"/>')
+    + R('<circle cx="338" cy="246" r="18"/>') + R('<circle cx="462" cy="246" r="18"/>')
+    + D('<ellipse cx="362" cy="216" rx="11" ry="16"/>')
+    + D('<ellipse cx="438" cy="216" rx="11" ry="16"/>')
+    + '<circle class="detail" cx="366" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="442" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + DL('<path d="M346 202l-14-8M454 202l14-8M378 256q22 16 44 0"/>')
+  )},
+{ id:"hero", name:"بطل خارق",
+  icon:'<svg viewBox="0 0 52 44"><path d="M12 16Q6 32 10 42h32q4-10-2-26Z" fill="#ef476f" stroke="#263238" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="20" r="15" fill="#ffcf9f" stroke="#263238" stroke-width="3"/><path d="M11 16q15-6 30 0 1 8-7 10-4-3-8-1-4-2-8 1-8-2-7-10Z" fill="#118ab2" stroke="#263238" stroke-width="2.6" stroke-linejoin="round"/><circle cx="20" cy="19" r="2.2" fill="#fff"/><circle cx="32" cy="19" r="2.2" fill="#fff"/><path d="M21 31q5 4 10 0" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="104" cy="94" r="48"/>') + R('<circle cx="104" cy="94" r="27"/>')
+    + R('<polygon points="676,72 684,94 708,96 688,110 694,134 676,120 658,134 664,110 644,96 668,94"/>')
+    + R('<rect x="36" y="330" width="96" height="196"/>')
+    + R('<rect x="668" y="310" width="96" height="216"/>')
+    + R('<rect x="58" y="360" width="22" height="28" rx="5"/>') + R('<rect x="92" y="360" width="22" height="28" rx="5"/>')
+    + R('<rect x="58" y="410" width="22" height="28" rx="5"/>') + R('<rect x="92" y="410" width="22" height="28" rx="5"/>')
+    + R('<rect x="690" y="342" width="22" height="28" rx="5"/>') + R('<rect x="724" y="342" width="22" height="28" rx="5"/>')
+    + R('<rect x="690" y="394" width="22" height="28" rx="5"/>') + R('<rect x="724" y="394" width="22" height="28" rx="5"/>')
+    + R('<path d="M0 526h800v74H0Z"/>')
+    + R('<path d="M324 298Q228 382 244 544Q322 502 400 540Q478 502 556 544Q572 382 476 298Q400 340 324 298Z"/>')
+    + R('<path d="M468 332Q546 282 564 198Q570 168 544 160Q516 154 498 212Q482 270 444 302Z"/>')
+    + R('<circle cx="552" cy="156" r="31"/>')
+    + R('<path d="M332 332Q262 372 250 438Q246 466 272 468Q308 468 340 410Z"/>')
+    + R('<circle cx="266" cy="466" r="26"/>')
+    + R('<rect x="350" y="452" width="40" height="72" rx="16"/>')
+    + R('<rect x="410" y="452" width="40" height="72" rx="16"/>')
+    + R('<rect x="334" y="512" width="68" height="42" rx="16"/>')
+    + R('<rect x="398" y="512" width="68" height="42" rx="16"/>')
+    + R('<path d="M326 314Q400 290 474 314L468 466Q400 482 332 466Z"/>')
+    + R('<rect x="330" y="426" width="140" height="32" rx="10"/>')
+    + R('<rect x="380" y="432" width="40" height="20" rx="7"/>')
+    + R('<path d="M400 334l50 18v44q0 38-50 56-50-18-50-56v-44Z"/>')
+    + R('<polygon points="400,362 410,386 436,388 416,404 422,430 400,415 378,430 384,404 364,388 390,386"/>')
+    + R('<rect x="382" y="286" width="36" height="36" rx="10"/>')
+    + R('<circle cx="400" cy="212" r="89"/>')
+    + R('<path d="M313 196Q318 108 400 106Q482 108 487 196Q456 142 400 150Q344 142 313 196Z"/>')
+    + R('<path d="M314 194Q400 170 486 194Q490 240 452 254Q424 240 400 252Q376 240 348 254Q310 240 314 194Z"/>')
+    + '<ellipse class="detail" cx="360" cy="214" rx="17" ry="13" fill="#fff" stroke="none"/>'
+    + '<ellipse class="detail" cx="440" cy="214" rx="17" ry="13" fill="#fff" stroke="none"/>'
+    + D('<circle cx="360" cy="214" r="6"/>') + D('<circle cx="440" cy="214" r="6"/>')
+    + R('<circle cx="340" cy="272" r="16"/>') + R('<circle cx="460" cy="272" r="16"/>')
+    + DL('<path d="M378 272q22 16 44 0"/>')
+  )},
+{ id:"robot", name:"روبوت",
+  icon:'<svg viewBox="0 0 52 44"><path d="M26 12V5" stroke="#263238" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="5" r="3.6" fill="#ef476f" stroke="#263238" stroke-width="2.4"/><rect x="10" y="13" width="32" height="26" rx="8" fill="#8ecae6" stroke="#263238" stroke-width="3"/><circle cx="19" cy="24" r="3.4" fill="#263238"/><circle cx="33" cy="24" r="3.4" fill="#263238"/><path d="M19 33h14" stroke="#263238" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<polygon points="118,84 127,110 154,112 132,128 140,154 118,138 96,154 104,128 82,112 109,110"/>')
+    + R('<polygon points="682,120 690,142 714,144 694,158 701,182 682,167 663,182 670,158 650,144 674,142"/>')
+    + R('<circle cx="664" cy="404" r="34"/>') + R('<circle cx="128" cy="420" r="26"/>')
+    + R('<path d="M0 522Q400 486 800 522L800 600 0 600Z"/>')
+    + DL('<path d="M400 104V58"/>')
+    + R('<circle cx="400" cy="44" r="21"/>')
+    + R('<rect x="264" y="194" width="38" height="70" rx="15"/>')
+    + R('<rect x="498" y="194" width="38" height="70" rx="15"/>')
+    + R('<rect x="238" y="326" width="46" height="116" rx="23" transform="rotate(14 261 384)"/>')
+    + R('<rect x="516" y="326" width="46" height="116" rx="23" transform="rotate(-14 539 384)"/>')
+    + R('<circle cx="230" cy="462" r="30"/>') + R('<circle cx="570" cy="462" r="30"/>')
+    + DL('<path d="M216 446l-12-14M244 446l12-14M556 446l-12-14M584 446l12-14"/>')
+    + R('<rect x="348" y="462" width="42" height="68" rx="14"/>')
+    + R('<rect x="410" y="462" width="42" height="68" rx="14"/>')
+    + R('<rect x="330" y="522" width="78" height="36" rx="16"/>')
+    + R('<rect x="392" y="522" width="78" height="36" rx="16"/>')
+    + R('<rect x="376" y="270" width="48" height="30" rx="9"/>')
+    + R('<rect x="316" y="296" width="168" height="172" rx="38"/>')
+    + R('<rect x="352" y="330" width="96" height="80" rx="18"/>')
+    + R('<path d="M400 396C368 372 362 350 378 341q14-7 22 8 8-15 22-8 16 9-22 55Z"/>')
+    + R('<circle cx="356" cy="440" r="12"/>') + R('<circle cx="400" cy="440" r="12"/>')
+    + R('<circle cx="444" cy="440" r="12"/>')
+    + R('<rect x="302" y="102" width="196" height="172" rx="46"/>')
+    + R('<rect x="330" y="130" width="140" height="108" rx="34"/>')
+    + D('<circle cx="370" cy="176" r="13"/>') + D('<circle cx="430" cy="176" r="13"/>')
+    + '<circle class="detail" cx="374" cy="171" r="4" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="434" cy="171" r="4" fill="#fff" stroke="none"/>'
+    + R('<circle cx="346" cy="206" r="13"/>') + R('<circle cx="454" cy="206" r="13"/>')
+    + DL('<path d="M374 214h52M386 206v16M400 206v16M414 206v16"/>')
+    + R('<circle cx="330" cy="122" r="9"/>') + R('<circle cx="470" cy="122" r="9"/>')
+  )},
+{ id:"astronaut", name:"رائد فضاء",
+  icon:'<svg viewBox="0 0 52 44"><circle cx="26" cy="22" r="19" fill="#8ecae6" stroke="#263238" stroke-width="3"/><circle cx="26" cy="23" r="12.5" fill="#ffcf9f" stroke="#263238" stroke-width="2.6"/><circle cx="21.5" cy="22" r="1.9" fill="#263238"/><circle cx="30.5" cy="22" r="1.9" fill="#263238"/><path d="M21.5 28q4.5 3.6 9 0" fill="none" stroke="#263238" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<ellipse cx="122" cy="122" rx="88" ry="25" transform="rotate(-18 122 122)"/>')
+    + R('<circle cx="122" cy="122" r="54"/>')
+    + R('<circle cx="104" cy="106" r="13"/>') + R('<circle cx="142" cy="140" r="10"/>')
+    + R('<polygon points="664,78 672,100 696,102 676,116 683,140 664,125 645,140 652,116 632,102 656,100"/>')
+    + R('<polygon points="120,300 127,319 147,320 131,332 137,352 120,340 103,352 109,332 93,320 113,319"/>')
+    + R('<path d="M0 514Q400 472 800 514L800 600 0 600Z"/>')
+    + R('<ellipse cx="150" cy="552" rx="52" ry="17"/>')
+    + R('<ellipse cx="620" cy="562" rx="62" ry="18"/>')
+    + R('<rect x="282" y="298" width="236" height="186" rx="40"/>')
+    + R('<path d="M476 338Q554 298 572 214Q578 184 550 176Q522 170 504 228Q488 284 446 314Z"/>')
+    + R('<circle cx="576" cy="196" r="33"/>')
+    + R('<path d="M330 344Q262 380 248 446Q244 474 270 476Q306 476 338 416Z"/>')
+    + R('<circle cx="264" cy="474" r="28"/>')
+    + R('<rect x="352" y="460" width="42" height="66" rx="16"/>')
+    + R('<rect x="406" y="460" width="42" height="66" rx="16"/>')
+    + R('<rect x="334" y="514" width="72" height="40" rx="16"/>')
+    + R('<rect x="394" y="514" width="72" height="40" rx="16"/>')
+    + R('<rect x="322" y="314" width="156" height="164" rx="42"/>')
+    + R('<rect x="358" y="350" width="84" height="68" rx="15"/>')
+    + R('<circle cx="382" cy="374" r="11"/>') + R('<circle cx="418" cy="374" r="11"/>')
+    + R('<rect x="374" y="394" width="52" height="13" rx="6"/>')
+    + R('<rect x="322" y="432" width="156" height="26"/>')
+    + DL('<path d="M358 392Q298 424 318 476"/>')
+    + R('<circle cx="400" cy="206" r="120"/>')
+    + R('<circle cx="400" cy="214" r="83"/>')
+    + R('<path d="M320 198Q326 122 400 120Q474 122 480 198Q448 152 400 158Q352 152 320 198Z"/>')
+    + R('<circle cx="342" cy="244" r="17"/>') + R('<circle cx="458" cy="244" r="17"/>')
+    + D('<ellipse cx="364" cy="216" rx="11" ry="16"/>')
+    + D('<ellipse cx="436" cy="216" rx="11" ry="16"/>')
+    + '<circle class="detail" cx="368" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="440" cy="209" r="4" fill="#fff" stroke="none"/>'
+    + DL('<path d="M378 254q22 16 44 0M306 150q14-34 48-48"/>')
+    + R('<path d="M310 280Q400 330 490 280L482 312Q400 358 318 312Z"/>')
+    + DL('<path d="M648 548V386"/>')
+    + R('<path d="M648 390h86l-20 27 20 27h-86Z"/>')
+    + R('<polygon points="684,402 689,415 703,416 692,425 696,438 684,430 672,438 676,425 665,416 679,415"/>')
+  )},
+{ id:"princess", name:"أميرة",
+  icon:'<svg viewBox="0 0 52 44"><circle cx="26" cy="26" r="15" fill="#ffcf9f" stroke="#263238" stroke-width="3"/><path d="M12 22Q13 10 26 10q13 0 14 12-6-7-14-6-8-1-14 6Z" fill="#9c6644" stroke="#263238" stroke-width="2.6" stroke-linejoin="round"/><polygon points="15,12 15,3 21,8 26,1 31,8 37,3 37,12" fill="#ffd166" stroke="#263238" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="27" r="2.1" fill="#263238"/><circle cx="32" cy="27" r="2.1" fill="#263238"/><path d="M21 34q5 4 10 0" fill="none" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  svg: pageSVG(
+    R('<rect x="0" y="0" width="800" height="600"/>')
+    + R('<circle cx="104" cy="94" r="48"/>') + R('<circle cx="104" cy="94" r="27"/>')
+    + R('<path d="M590 110a36 36 0 0 1 34-36 42 42 0 0 1 80 8 30 30 0 0 1 22 28 27 27 0 0 1-25 27h-86a28 28 0 0 1-25-27Z"/>')
+    + R('<rect x="54" y="306" width="88" height="204"/>')
+    + R('<polygon points="40,310 98,228 156,310"/>')
+    + R('<rect x="82" y="352" width="32" height="46" rx="15"/>')
+    + R('<rect x="658" y="306" width="88" height="204"/>')
+    + R('<polygon points="644,310 702,228 760,310"/>')
+    + R('<rect x="686" y="352" width="32" height="46" rx="15"/>')
+    + R('<path d="M0 506Q400 466 800 506L800 600 0 600Z"/>')
+    + R('<path d="M400 96Q508 96 516 238Q522 368 470 420H330Q278 368 284 238Q292 96 400 96Z"/>')
+    + R('<path d="M340 340Q272 378 258 440Q254 468 280 470Q314 470 346 412Z"/>')
+    + R('<circle cx="274" cy="468" r="25"/>')
+    + R('<path d="M460 340Q528 330 556 282Q568 258 544 248Q520 240 500 282Q482 318 448 322Z"/>')
+    + R('<circle cx="552" cy="264" r="24"/>')
+    + DL('<path d="M560 252L626 168"/>')
+    + R('<polygon points="638,112 650,144 684,146 656,166 666,200 638,179 610,200 620,166 592,146 626,144"/>')
+    + R('<path d="M356 332Q400 314 444 332L544 548Q400 582 256 548Z"/>')
+    + R('<path d="M400 364L482 542Q400 564 318 542Z"/>')
+    + R('<path d="M280 498Q400 532 520 498L544 548Q400 582 256 548Z"/>')
+    + R('<circle cx="400" cy="452" r="16"/>')
+    + R('<path d="M350 300Q400 282 450 300L444 364Q400 382 356 364Z"/>')
+    + R('<circle cx="336" cy="324" r="31"/>') + R('<circle cx="464" cy="324" r="31"/>')
+    + R('<rect x="382" y="284" width="36" height="34" rx="10"/>')
+    + DL('<path d="M368 302q32 26 64 0"/>')
+    + R('<circle cx="400" cy="326" r="13"/>')
+    + R('<circle cx="400" cy="210" r="88"/>')
+    + R('<path d="M314 204Q318 116 400 114Q482 116 486 204Q450 154 400 160Q350 154 314 204Z"/>')
+    + R('<polygon points="350,132 350,78 380,108 400,64 420,108 450,78 450,132"/>')
+    + R('<circle cx="375" cy="114" r="10"/>') + R('<circle cx="400" cy="104" r="11"/>')
+    + R('<circle cx="425" cy="114" r="10"/>')
+    + R('<circle cx="340" cy="248" r="17"/>') + R('<circle cx="460" cy="248" r="17"/>')
+    + D('<ellipse cx="363" cy="218" rx="11" ry="16"/>')
+    + D('<ellipse cx="437" cy="218" rx="11" ry="16"/>')
+    + '<circle class="detail" cx="367" cy="211" r="4" fill="#fff" stroke="none"/>'
+    + '<circle class="detail" cx="441" cy="211" r="4" fill="#fff" stroke="none"/>'
+    + DL('<path d="M347 204l-14-8M453 204l14-8M379 256q21 15 42 0"/>')
+    + R('<circle cx="186" cy="536" r="16"/>') + R('<circle cx="620" cy="540" r="16"/>')
+    + DL('<path d="M186 552v30M620 556v28"/>')
+  )}
+];
+
+/* ================= palette ================= */
+var COLORS = [
+  ["#ef476f","وردي"],["#ff3b30","أحمر"],["#ff9f1c","برتقالي"],["#ffd166","أصفر"],
+  ["#f9f871","ليموني"],["#70e000","أخضر فاتح"],["#38b000","أخضر"],["#06d6a0","نعناعي"],
+  ["#2ec4b6","فيروزي"],["#8ecae6","سماوي"],["#118ab2","أزرق"],["#4361ee","أزرق غامق"],
+  ["#7209b7","بنفسجي"],["#c77dff","موف"],["#b5179e","ماجنتا"],["#ff8fab","وردي فاتح"],
+  ["#ffcf9f","بيج"],["#9c6644","بني"],["#adb5bd","رمادي"],["#22223b","أسود"],
+  ["#ffffff","أبيض"]
+];
+
+/* ================= state ================= */
+var stage = document.getElementById("stage");
+var cheer = document.getElementById("cheer");
+var current = 0, tool = "fill", color = "#ef476f", brushSize = 14, soundOn = true;
+var undoStacks = PAGES.map(function(){ return []; });
+var celebrated = PAGES.map(function(){ return false; });
+
+/* build stage + picker */
+var picker = document.getElementById("pagePicker");
+PAGES.forEach(function(p, i){
+  var holder = document.createElement("div");
+  holder.innerHTML = p.svg;
+  var svg = holder.firstChild;
+  svg.dataset.index = i;
+  if (i !== 0) svg.setAttribute("hidden", "");
+  stage.appendChild(svg);
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "page-btn";
+  btn.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  btn.innerHTML = p.icon + "<span>" + p.name + "</span>";
+  btn.addEventListener("click", function(){ selectPage(i); });
+  picker.appendChild(btn);
+});
+var pageBtns = picker.querySelectorAll(".page-btn");
+var svgs = stage.querySelectorAll("svg.page");
+
+function selectPage(i){
+  current = i;
+  svgs.forEach(function(s, j){
+    if (j === i) s.removeAttribute("hidden"); else s.setAttribute("hidden", "");
+  });
+  pageBtns.forEach(function(b, j){ b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  cheer.textContent = "";
+  updateProgress();
+  updateUndoBtn();
+  pop(660);
+}
+
+/* palette build */
+var palette = document.getElementById("palette");
+COLORS.forEach(function(c){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "swatch";
+  b.style.background = c[0];
+  b.dataset.color = c[0];
+  b.setAttribute("aria-label", "لون " + c[1]);
+  b.setAttribute("aria-pressed", c[0] === color ? "true" : "false");
+  b.addEventListener("click", function(){ setColor(c[0], c[1]); });
+  palette.appendChild(b);
+});
+var customWrap = document.createElement("label");
+customWrap.className = "swatch custom";
+customWrap.setAttribute("aria-label", "اختار لون آخر");
+customWrap.innerHTML = '<input type="color" value="#ff00aa" aria-label="اختار لون آخر">';
+palette.appendChild(customWrap);
+customWrap.querySelector("input").addEventListener("input", function(e){
+  setColor(e.target.value, "لوني الخاص");
+});
+
+function setColor(hex, name){
+  color = hex;
+  palette.querySelectorAll(".swatch[data-color]").forEach(function(s){
+    s.setAttribute("aria-pressed", s.dataset.color === hex ? "true" : "false");
+  });
+  document.getElementById("currentDot").style.background = hex;
+  document.getElementById("currentName").textContent = "اللون: " + name;
+  if (tool === "eraser") setTool("fill");
+  pop(880);
+}
+
+/* tools */
+var toolsEl = document.getElementById("tools");
+function setTool(t){
+  tool = t;
+  stage.dataset.tool = t;
+  toolsEl.querySelectorAll(".tool-btn").forEach(function(b){
+    b.setAttribute("aria-pressed", b.dataset.tool === t ? "true" : "false");
+  });
+}
+toolsEl.querySelectorAll(".tool-btn").forEach(function(b){
+  b.addEventListener("click", function(){ setTool(b.dataset.tool); pop(740); });
+});
+var sizesEl = document.getElementById("sizes");
+sizesEl.querySelectorAll(".size-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    brushSize = +b.dataset.size;
+    sizesEl.querySelectorAll(".size-btn").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    if (tool === "fill") setTool("brush");
+    pop(740);
+  });
+});
+
+/* ================= sound ================= */
+var audioCtx = null;
+function tone(freq, delay, dur){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, t + (dur || 0.12));
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.12));
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + (dur || 0.12) + 0.02);
+  }catch(e){}
+}
+function pop(freq){ tone(freq || 620, 0, 0.12); }
+function fanfare(){ [523,659,784,1047].forEach(function(f,i){ tone(f, i*0.13, 0.22); }); }
+document.getElementById("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  if (soundOn) pop(880);
+});
+
+/* ================= painting ================= */
+var session = null; /* one pointer drag = one undo step */
+
+function svgPoint(svg, clientX, clientY){
+  var r = svg.getBoundingClientRect();
+  return { x:(clientX - r.left) / r.width * 800, y:(clientY - r.top) / r.height * 600 };
+}
+function regionAt(clientX, clientY){
+  var el = document.elementFromPoint(clientX, clientY);
+  return (el && el.classList && el.classList.contains("region")) ? el : null;
+}
+function applyFill(el, hex){
+  var prev = el.getAttribute("fill");
+  if (prev === hex) return;
+  if (!session.fills.some(function(f){ return f.el === el; }))
+    session.fills.push({ el:el, prev:prev });
+  el.setAttribute("fill", hex);
+  session.changed = true;
+}
+function eraseStrokesNear(svg, pt){
+  var layer = svg.querySelector(".strokes");
+  Array.prototype.slice.call(layer.children).forEach(function(path){
+    var pts = path._pts || [];
+    for (var i = 0; i < pts.length; i++){
+      var dx = pts[i].x - pt.x, dy = pts[i].y - pt.y;
+      if (dx*dx + dy*dy < 30*30){
+        session.erased.push({ el:path, parent:layer, next:path.nextSibling });
+        layer.removeChild(path);
+        session.changed = true;
+        break;
+      }
+    }
+  });
+}
+
+stage.addEventListener("pointerdown", function(e){
+  var svg = svgs[current];
+  if (e.target.closest && e.target.closest("svg") !== svg) return;
+  e.preventDefault();
+  session = { fills:[], strokes:[], erased:[], changed:false, path:null, pts:[] };
+  var pt = svgPoint(svg, e.clientX, e.clientY);
+  if (tool === "fill"){
+    var r = regionAt(e.clientX, e.clientY);
+    if (r){ applyFill(r, color); pop(600 + Math.random()*240); }
+  } else if (tool === "eraser"){
+    var r2 = regionAt(e.clientX, e.clientY);
+    if (r2) applyFill(r2, "#ffffff");
+    eraseStrokesNear(svg, pt);
+    pop(340);
+  } else { /* brush */
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", brushSize);
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("d", "M" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + " L" + (pt.x+0.1).toFixed(1) + " " + pt.y.toFixed(1));
+    session.pts = [pt];
+    path._pts = session.pts;
+    session.path = path;
+    svg.querySelector(".strokes").appendChild(path);
+    session.strokes.push(path);
+    session.changed = true;
+  }
+  if (stage.setPointerCapture && e.pointerId !== undefined){
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  }
+});
+
+stage.addEventListener("pointermove", function(e){
+  if (!session) return;
+  var svg = svgs[current];
+  var pt = svgPoint(svg, e.clientX, e.clientY);
+  if (tool === "fill"){
+    var r = regionAt(e.clientX, e.clientY);
+    if (r && r.getAttribute("fill") !== color){ applyFill(r, color); pop(600 + Math.random()*240); }
+  } else if (tool === "eraser"){
+    var r2 = regionAt(e.clientX, e.clientY);
+    if (r2 && r2.getAttribute("fill") !== "#ffffff") applyFill(r2, "#ffffff");
+    eraseStrokesNear(svg, pt);
+  } else if (session.path){
+    var last = session.pts[session.pts.length - 1];
+    if (Math.abs(pt.x - last.x) + Math.abs(pt.y - last.y) < 2) return;
+    session.pts.push(pt);
+    session.path.setAttribute("d",
+      session.path.getAttribute("d") + " L" + pt.x.toFixed(1) + " " + pt.y.toFixed(1));
+  }
+});
+
+function endSession(){
+  if (!session) return;
+  if (session.changed){
+    undoStacks[current].push(session);
+    if (undoStacks[current].length > 60) undoStacks[current].shift();
+  }
+  session = null;
+  updateProgress();
+  updateUndoBtn();
+}
+stage.addEventListener("pointerup", endSession);
+stage.addEventListener("pointercancel", endSession);
+
+/* ================= undo / clear ================= */
+var undoBtn = document.getElementById("undoBtn");
+function updateUndoBtn(){ undoBtn.disabled = undoStacks[current].length === 0; }
+undoBtn.addEventListener("click", function(){
+  var entry = undoStacks[current].pop();
+  if (!entry) return;
+  if (entry.clear){
+    entry.clear.fills.forEach(function(f){ f.el.setAttribute("fill", f.prev); });
+    entry.clear.strokes.forEach(function(s){ entry.clear.layer.appendChild(s); });
+  } else {
+    entry.fills.forEach(function(f){ f.el.setAttribute("fill", f.prev); });
+    entry.strokes.forEach(function(s){ if (s.parentNode) s.parentNode.removeChild(s); });
+    entry.erased.forEach(function(x){
+      if (x.next && x.next.parentNode === x.parent) x.parent.insertBefore(x.el, x.next);
+      else x.parent.appendChild(x.el);
+    });
+  }
+  celebrated[current] = false;
+  cheer.textContent = "";
+  updateProgress();
+  updateUndoBtn();
+  pop(440);
+});
+
+document.getElementById("clearBtn").addEventListener("click", function(){
+  var svg = svgs[current];
+  var layer = svg.querySelector(".strokes");
+  var fills = [];
+  svg.querySelectorAll(".region").forEach(function(el){
+    if (el.getAttribute("fill") !== "#ffffff"){
+      fills.push({ el:el, prev:el.getAttribute("fill") });
+      el.setAttribute("fill", "#ffffff");
+    }
+  });
+  var strokes = Array.prototype.slice.call(layer.children);
+  strokes.forEach(function(s){ layer.removeChild(s); });
+  if (fills.length || strokes.length){
+    undoStacks[current].push({ clear:{ fills:fills, strokes:strokes, layer:layer } });
+  }
+  celebrated[current] = false;
+  cheer.textContent = "بدينا من جديد! لوّن كيف بغيتي";
+  updateProgress();
+  updateUndoBtn();
+  pop(380);
+});
+
+/* ================= progress + celebration ================= */
+function updateProgress(){
+  var regions = svgs[current].querySelectorAll(".region");
+  var done = 0;
+  regions.forEach(function(el){
+    var f = (el.getAttribute("fill") || "").toLowerCase();
+    if (f !== "#ffffff" && f !== "white" && f !== "#fff") done++;
+  });
+  var pct = regions.length ? Math.round(done / regions.length * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = pct + "%";
+  if (pct === 100 && !celebrated[current]){
+    celebrated[current] = true;
+    cheer.textContent = "برافو! كملتي الرسمة كاملة";
+    confetti();
+    fanfare();
+  }
+}
+
+function confetti(){
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div");
+  box.className = "confetti";
+  var paletteC = ["#ef476f","#ff9f1c","#ffd166","#06d6a0","#118ab2","#c77dff"];
+  for (var i = 0; i < 90; i++){
+    var piece = document.createElement("i");
+    var size = 7 + Math.random() * 9;
+    piece.style.left = (Math.random() * 100) + "vw";
+    piece.style.width = size + "px";
+    piece.style.height = (size * (Math.random() > 0.5 ? 1 : 0.45)) + "px";
+    piece.style.background = paletteC[i % paletteC.length];
+    piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "3px";
+    piece.style.setProperty("--drift", (Math.random() * 240 - 120) + "px");
+    piece.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+    piece.style.animationDuration = (2.2 + Math.random() * 1.6) + "s";
+    piece.style.animationDelay = (Math.random() * 0.5) + "s";
+    box.appendChild(piece);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 4600);
+}
+
+document.getElementById("doneBtn").addEventListener("click", function(){
+  cheer.textContent = "واو! رسمة زوينة بزاف، برافو عليك";
+  confetti();
+  fanfare();
+  setTimeout(function(){ try{ if(window.AndroidAds) AndroidAds.onDone(); }catch(e){} }, 3000);
+});
+
+/* ================= download PNG ================= */
+document.getElementById("downloadBtn").addEventListener("click", function(){
+  var svg = svgs[current];
+  var clone = svg.cloneNode(true);
+  clone.removeAttribute("hidden");
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", "1600");
+  clone.setAttribute("height", "1200");
+  var bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  bg.setAttribute("x", "0"); bg.setAttribute("y", "0");
+  bg.setAttribute("width", "800"); bg.setAttribute("height", "600");
+  bg.setAttribute("fill", "#ffffff");
+  clone.insertBefore(bg, clone.firstChild);
+  var xml = new XMLSerializer().serializeToString(clone);
+  var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+  var img = new Image();
+  img.onload = function(){
+    var canvas = document.createElement("canvas");
+    canvas.width = 1600; canvas.height = 1200;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 1600, 1200);
+    ctx.drawImage(img, 0, 0, 1600, 1200);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(blob){
+      if (!blob) return;
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "coloring-" + PAGES[current].id + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      cheer.textContent = "تحمّلات الصورة! صيفطها لصحابك";
+    }, "image/png");
+  };
+  img.src = url;
+  pop(980);
+});
+
+updateProgress();
+updateUndoBtn();
+</script>
+</body>
+</html>

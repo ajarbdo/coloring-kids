@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.bndtsstudio.coloringkids'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.bndtsstudio.coloringkids'
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '1.1'
+        // Appodeal app key for THIS app only, supplied at build time:
+        //   gradle assembleRelease -PappodealAppKey=<key from Appodeal dashboard>
+        // Never reuse the Poker app key. Empty key = ads disabled (dev build only).
+        buildConfigField 'String', 'APPODEAL_APP_KEY', '"' + (project.findProperty('appodealAppKey') ?: '') + '"'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs { release { if (System.getenv('KEYSTORE_PASSWORD')) { storeFile file('../release.keystore'); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEY_PASSWORD') } } }
+    buildTypes { release { minifyEnabled false; if (System.getenv('KEYSTORE_PASSWORD')) signingConfig signingConfigs.release } }
+    lint { checkReleaseBuilds false; abortOnError false }
+    packagingOptions { resources { excludes += ['META-INF/DEPENDENCIES','META-INF/LICENSE','META-INF/LICENSE.txt','META-INF/NOTICE','META-INF/NOTICE.txt'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+repositories { maven { url 'https://artifactory.appodeal.com/appodeal' } }
+dependencies {
+    implementation 'com.appodeal.ads:sdk:3.10.0.0'
+}
+configurations.all {
+    resolutionStrategy {
+        force 'com.my.tracker:mytracker-sdk:3.5.0'
+        force 'com.unity3d.ads-mediation:adquality-sdk:7.25.2'
+        force 'com.yandex.div:div:32.5.0'
+        force 'io.appmetrica.analytics:analytics:7.10.0'
+        force 'com.android.billingclient:billing:7.1.1'
+    }
+}

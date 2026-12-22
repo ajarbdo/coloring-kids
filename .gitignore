@@ -1,0 +1,10 @@
+*.apk
+*.idsig
+hidden_files/
+local.properties
+build-manual/
+.gradle/
+app/build/
+build/
+*.keystore
+*.jks
